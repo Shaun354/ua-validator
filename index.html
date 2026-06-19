@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UA Email Validator — HUNT.ZA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141416;
+    --surface2: #1c1c1f;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #7c6af7;
+    --accent-dim: rgba(124,106,247,0.15);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.12);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.12);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem 4rem;
+  }
+
+  .page { width: 100%; max-width: 680px; }
+
+  /* header */
+  .header { margin-bottom: 3rem; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* input area */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  button.validate-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  button.validate-btn:hover { opacity: 0.85; }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .pills-label { font-size: 11px; color: var(--muted); margin-right: 2px; }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+
+  /* result */
+  #result { display: none; }
+
+  .verdict-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .verdict-bar.valid {
+    background: var(--green-dim);
+    border-color: rgba(62,207,142,0.25);
+  }
+  .verdict-bar.invalid {
+    background: var(--red-dim);
+    border-color: rgba(248,113,113,0.22);
+  }
+  .verdict-address {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    word-break: break-all;
+    flex: 1;
+    margin-right: 12px;
+  }
+  .verdict-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .verdict-badge.valid { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+  .verdict-badge.invalid { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 12px;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--muted); flex-shrink: 0; }
+  .detail-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    text-align: right;
+    word-break: break-all;
+  }
+
+  .flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .flag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--blue-dim);
+    color: var(--blue);
+    border: 1px solid rgba(96,165,250,0.2);
+  }
+
+  .errors-card {
+    background: var(--red-dim);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .errors-title {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid rgba(248,113,113,0.15);
+    font-weight: 500;
+  }
+  .error-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid rgba(248,113,113,0.1);
+    font-size: 13px;
+    color: var(--red);
+    line-height: 1.5;
+  }
+  .error-row:last-child { border-bottom: none; }
+  .error-dot { flex-shrink: 0; margin-top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--red); opacity: 0.7; }
+
+  /* footer */
+  .footer {
+    margin-top: 3rem;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.8;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.5rem; }
+    .input-row { flex-direction: column; }
+    button.validate-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <p class="eyebrow">HUNT.ZA · University of Pretoria · 2026</p>
+    <h1>Universal <span>Acceptance</span><br>Email Validator</h1>
+    <p class="subtitle">
+      Tests any email address against ICANN UA compliance rules — including
+      new SA domains like .joburg and .capetown, IDN domains in any script,
+      and EAI addresses with non-ASCII local parts.
+    </p>
+  </header>
+
+  <div class="input-card">
+    <div class="input-row">
+      <input type="text" id="emailInput"
+        placeholder="e.g. info@example.joburg"
+        autocomplete="off" spellcheck="false"
+        onkeydown="if(event.key==='Enter') runValidation()" />
+      <button class="validate-btn" onclick="runValidation()">Validate</button>
+    </div>
+    <div class="pills">
+      <span class="pills-label">Try:</span>
+      <button class="pill" onclick="setAndRun('info@example.joburg')">.joburg</button>
+      <button class="pill" onclick="setAndRun('news@example.capetown')">.capetown</button>
+      <button class="pill" onclick="setAndRun('hello@example.africa')">.africa</button>
+      <button class="pill" onclick="setAndRun('test@münchen.de')">IDN domain</button>
+      <button class="pill" onclick="setAndRun('电子邮件测试@普遍适用测试.我爱你')">CJK EAI</button>
+      <button class="pill" onclick="setAndRun('почта-тест@универсальное-принятие-тест.москва')">Cyrillic EAI</button>
+      <button class="pill" onclick="setAndRun('ali..ce@example.com')">double dot ✗</button>
+      <button class="pill" onclick="setAndRun('user@example.123')">numeric TLD ✗</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <footer class="footer">
+    Built for HUNT.ZA · Pure structural validation — no DNS lookups, no TLD allowlists.<br>
+    Findings submitted to <a href="https://www.icann.org/ua" target="_blank">ICANN Universal Acceptance</a>
+  </footer>
+
+</div>
+<script>
+function setAndRun(email) {
+  document.getElementById('emailInput').value = email;
+  runValidation();
+}
+
+function runValidation() {
+  const raw = document.getElementById('emailInput').value;
+  if (!raw.trim()) return;
+  const result = validateEmail(raw.trim());
+  renderResult(result);
+}
+
+function renderResult(r) {
+  const el = document.getElementById('result');
+  el.style.display = 'block';
+
+  const flags = [];
+  if (r.isEAI) flags.push('EAI / SMTPUTF8');
+  if (r.isIDN) flags.push('IDN domain');
+  if (r.isQuotedLocalPart) flags.push('quoted local part');
+
+  const verdictClass = r.valid ? 'valid' : 'invalid';
+  const verdictLabel = r.valid ? '✓ Valid' : '✗ Invalid';
+
+  let rows = '';
+  if (r.localPart !== undefined) {
+    rows += detailRow('local part', r.localPart);
+    rows += detailRow('domain', r.domain);
+    if (r.domainAscii && r.domainAscii !== r.domain.toLowerCase()) {
+      rows += detailRow('punycode', r.domainAscii);
+    }
+  }
+
+  const flagsHtml = flags.length
+    ? `<div class="flags">${flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</div>`
+    : '';
+
+  const errorsHtml = r.errors.length
+    ? `<div class="errors-card">
+        <div class="errors-title">Validation errors</div>
+        ${r.errors.map(e => `<div class="error-row"><div class="error-dot"></div><span>${esc(e)}</span></div>`).join('')}
+       </div>`
+    : '';
+
+  el.innerHTML = `
+    <div class="verdict-bar ${verdictClass}">
+      <span class="verdict-address">${esc(r.input)}</span>
+      <span class="verdict-badge ${verdictClass}">${verdictLabel}</span>
+    </div>
+    ${rows ? `<div class="detail-card">${rows}</div>` : ''}
+    ${flagsHtml}
+    ${errorsHtml}
+  `;
+
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function detailRow(label, val) {
+  return `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-val">${esc(val)}</span></div>`;
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function byteLen(s) { return new TextEncoder().encode(s).length; }
+
+const ATEXT_RE = /^[A-Za-z0-9!#$%&'*+\-/=?^_`{|}~\p{L}\p{M}\p{N}]+$/u;
+const CTRL_RE  = /[\u0000-\u001f\u007f]/u;
+
+function splitAddress(addr) {
+  if (!addr.length) return null;
+  if (addr[0] === '"') {
+    let i = 1, closed = false;
+    while (i < addr.length) {
+      const ch = addr[i];
+      if (ch === '\\' && i + 1 < addr.length) { i += 2; continue; }
+      if (ch === '"') { closed = true; i++; break; }
+      i++;
+    }
+    if (!closed || addr[i] !== '@') return null;
+    return { local: addr.slice(0, i), domain: addr.slice(i + 1), isQuoted: true };
+  }
+  const at = addr.indexOf('@');
+  if (at === -1) return null;
+  const local = addr.slice(0, at);
+  const domain = addr.slice(at + 1);
+  if (domain.includes('@')) return null;
+  return { local, domain, isQuoted: false };
+}
+
+function validateUnquoted(local) {
+  const errors = [];
+  if (!local.length) { errors.push('local part is empty'); return errors; }
+  const labels = local.split('.');
+  if (labels.some(l => l.length === 0))
+    errors.push('local part has a leading, trailing, or doubled dot');
+  for (const label of labels)
+    if (label.length && !ATEXT_RE.test(label))
+      errors.push(`local part segment "${label}" contains a disallowed character`);
+  return errors;
+}
+
+function validateQuoted(local) {
+  const errors = [];
+  const inner = local.slice(1, -1);
+  let i = 0;
+  while (i < inner.length) {
+    const ch = inner[i];
+    if (ch === '\\') {
+      if (i + 1 >= inner.length) { errors.push('quoted local part: dangling escape'); break; }
+      if (CTRL_RE.test(inner[i + 1])) errors.push('quoted local part escapes a raw control character');
+      i += 2; continue;
+    }
+    if (CTRL_RE.test(ch)) errors.push('quoted local part contains a raw control character');
+    i++;
+  }
+  return errors;
+}
+
+function validateDomain(domain) {
+  const errors = [];
+  if (!domain.length) return { errors: ['domain is empty'], ascii: '', isIDN: false };
+  if (CTRL_RE.test(domain)) { errors.push('domain contains a raw control character'); return { errors, ascii: '', isIDN: false }; }
+
+  let ascii = '';
+  try { ascii = new URL('http://' + domain).hostname; } catch(e) { ascii = ''; }
+  if (!ascii) {
+    errors.push('domain failed IDNA/punycode conversion');
+    return { errors, ascii: '', isIDN: false };
+  }
+
+  const isIDN = ascii !== domain.toLowerCase() && ascii.includes('xn--');
+  if (byteLen(ascii) > 255) errors.push('domain exceeds 255 octets');
+  const labels = ascii.split('.');
+  if (labels.some(l => l.length === 0)) errors.push('domain has empty label (leading, trailing, or doubled dot)');
+  if (labels.length < 2) errors.push('domain must have at least two labels (e.g. name.tld)');
+  for (const label of labels) {
+    if (!label.length) continue;
+    if (label.length > 63) errors.push(`domain label "${label}" exceeds 63 octets`);
+    if (label.startsWith('-') || label.endsWith('-')) errors.push(`domain label "${label}" starts or ends with a hyphen`);
+  }
+  const tld = labels[labels.length - 1];
+  if (tld && /^[0-9]+$/.test(tld)) errors.push(`TLD "${tld}" is all-numeric — not a valid TLD`);
+  return { errors, ascii, isIDN };
+}
+
+function validateEmail(rawInput) {
+  const errors = [];
+  if (typeof rawInput !== 'string')
+    return { input: String(rawInput), valid: false, isEAI: false, isIDN: false, isQuotedLocalPart: false, errors: ['input is not a string'] };
+
+  const normalized = rawInput.normalize('NFC');
+  const split = splitAddress(normalized);
+  if (!split)
+    return { input: rawInput, valid: false, isEAI: false, isIDN: false, isQuotedLocalPart: false,
+      errors: ["could not split into local-part@domain (missing or misplaced '@')"] };
+
+  const { local, domain, isQuoted } = split;
+  errors.push(...(isQuoted ? validateQuoted(local) : validateUnquoted(local)));
+  const lb = byteLen(local);
+  if (lb > 64) errors.push(`local part exceeds 64 octets (${lb})`);
+
+  const { errors: dErr, ascii: domainAscii, isIDN } = validateDomain(domain);
+  errors.push(...dErr);
+
+  const fullLen = byteLen(local) + 1 + byteLen(domainAscii || domain);
+  if (fullLen > 254) errors.push(`full address exceeds 254 octets (${fullLen})`);
+
+  const isEAI = /[^\x00-\x7f]/u.test(local);
+  return { input: rawInput, valid: errors.length === 0, normalized: `${local}@${domain}`,
+    localPart: local, domain, domainAscii, isEAI, isIDN, isQuotedLocalPart: isQuoted, errors };
+}
+</script>
+</body>
+</html>

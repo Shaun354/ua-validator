@@ -1,0 +1,26 @@
+{
+  "name": "ua-email-validator",
+  "version": "1.0.0",
+  "description": "Universal Acceptance aware email validator built for HUNT.ZA",
+  "type": "module",
+  "main": "dist/core/index.js",
+  "bin": {
+    "ua-validate": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev:cli": "tsx src/cli.ts",
+    "dev:server": "tsx src/server.ts",
+    "start:cli": "node dist/cli.js",
+    "start:server": "node dist/server.js",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "keywords": ["universal-acceptance", "email-validation", "idn", "eai"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}
